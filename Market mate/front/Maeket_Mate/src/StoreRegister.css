@@ -1,0 +1,109 @@
+/* 전체 배경 */
+.store-register-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+    background: #ffffff; /* 평평한 흰색 배경 */
+}
+
+/* 폼 박스 */
+.store-register-form {
+    width: 100%;
+    max-width: 400px;
+    padding: 30px 20px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+/* 제목 */
+.store-register-form h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    font-weight: 600;
+    color: #222;
+}
+
+/* 입력 그룹 */
+.form-group {
+    margin-bottom: 18px;
+}
+
+/* 라벨 */
+.form-group label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 14px;
+    color: #333;
+    font-weight: 500;
+}
+
+/* 입력 필드 */
+.form-group input {
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 14px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    box-sizing: border-box;
+    transition: border-color 0.2s;
+}
+
+/* 포커스 시 */
+.form-group input:focus {
+    border-color: #000;
+    outline: none;
+}
+
+.bussines-wrapper{
+    display: flex;
+}
+
+/* 사업자번호확인 */
+.bussinesbtn{
+    width:66%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background-color: #222;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.adress-wrapper{
+    display: flex;
+}
+.addressbtn{
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background-color: #222;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+/* 버튼 */
+.submit{
+    width: 100%;
+    padding: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+    background-color: #222;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.store-register-form button:hover {
+    background-color: #555;
+}
