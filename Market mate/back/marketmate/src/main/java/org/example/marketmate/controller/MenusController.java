@@ -28,10 +28,8 @@ public class MenusController {
     private final MenuRepository menuRepository;
 
 
-
     @GetMapping("/menus")
     public ResponseEntity<?> getProfile(HttpServletRequest request) {
-        System.out.println("여기 왔음");
         // 1. 쿠키에서 JWT 추출
         String jwt = Arrays.stream(request.getCookies() != null ? request.getCookies() : new Cookie[0])
                 .filter(c -> c.getName().equals("Authorization"))

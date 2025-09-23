@@ -9,8 +9,8 @@ const MainEdit = () => {
   const [updateMode, setUpdateMode] = useState(false);
   const [editedMenus, setEditedMenus] = useState({});
 
-  // 메뉴 데이터 fetch
-  useEffect(() => {
+  // 메뉴 데이터 fetch 함수
+  const fetchMenus = () => {
     fetch("http://localhost:8080/api/user/menus", { credentials: "include" })
       .then(async res => {
         if (!res.ok) throw new Error("메뉴 불러오기 실패");
@@ -22,10 +22,19 @@ const MainEdit = () => {
         setCategories(uniqueCategories);
       })
       .catch(err => alert(err.message));
+  };
+
+  useEffect(() => {
+    fetchMenus();
   }, []);
 
+  // 카테고리 선택
   const handleCategoryClick = (category) => setSelectedCategory(category);
+
+  // 삭제 모드 토글
   const handleDeleteModeToggle = () => setDeleteMode(prev => !prev);
+
+  // 카테고리 삭제
   const handleDeleteCategory = (categoryToDelete) => {
     setCategories(categories.filter(cat => cat !== categoryToDelete));
     if (selectedCategory === categoryToDelete) setSelectedCategory('');
@@ -49,41 +58,44 @@ const MainEdit = () => {
 
   // 메뉴 수정 서버 전송
   const handleUpdateMenus = () => {
-    console.log("보내기전")
     if (updateMode) {
-      const updates = Object.entries(editedMenus).map(([menuId, data]) => ({
-        menuId,
-        menuName: data.menuName,
-        price: data.price,
-        menuDescription: data.menuDescription,
-        menuImage: data.menuImage // 파일명만 전달
+      const updates = menus.map(menu => ({
+        menuId: menu.menuId,
+        menuName: editedMenus[menu.menuId]?.menuName ?? menu.menuName,
+        price: editedMenus[menu.menuId]?.price ?? menu.price,
+        menuDescription: editedMenus[menu.menuId]?.menuDescription ?? menu.menuDescription,
+        menuImage: editedMenus[menu.menuId]?.menuImage ?? menu.menuImage
       }));
 
-      fetch('http://localhost:8080/api/user/{menuId}', {
+      fetch('http://localhost:8080/api/user/updatemenus', {
         method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: { 'Content-Type': 'application/json' },
         credentials: 'include',
         body: JSON.stringify(updates)
       })
-      .then(console.log("보냄 "))
-      .then(res => {
-        if (!res.ok) throw new Error('메뉴 수정 실패');
-        return res.json();
-      })
-      .then(() => {
-        // 로컬 상태 반영
-        const updatedMenus = menus.map(menu =>
-          editedMenus[menu.menuId] ? { ...menu, ...editedMenus[menu.menuId] } : menu
-        );
-        setMenus(updatedMenus);
-        setEditedMenus({});
-        alert('메뉴가 성공적으로 수정되었습니다.');
-      })
-      .catch(err => alert(err.message));
+        .then(res => {
+          if (!res.ok) throw new Error('메뉴 수정 실패');
+          return res.json();
+        })
+        .then(() => {
+          setEditedMenus({});
+          alert('메뉴가 성공적으로 수정되었습니다.');
+          fetchMenus(); // 수정 후 메뉴 다시 불러오기
+        })
+        .catch(err => alert(err.message));
     }
     setUpdateMode(prev => !prev);
+  };
+
+  // 메뉴 삭제 (Front에서만 삭제)
+  const handleMenuDelete = (menuId) => {
+    setMenus(prev => prev.filter(menu => menu.menuId !== menuId));
+    // 삭제된 메뉴가 editedMenus에 있으면 제거
+    setEditedMenus(prev => {
+      const copy = { ...prev };
+      delete copy[menuId];
+      return copy;
+    });
   };
 
   return (
@@ -135,6 +147,14 @@ const MainEdit = () => {
                   <div key={menu.menuId} className="menu-card">
                     {updateMode ? (
                       <>
+                        {/* 메뉴 삭제 버튼 */}
+                        <button
+                          className="menu-delete-btn"
+                          onClick={() => handleMenuDelete(menu.menuId)}
+                        >
+                          ×
+                        </button>
+
                         <input
                           type="text"
                           value={editedMenus[menu.menuId]?.menuName ?? menu.menuName}
@@ -143,7 +163,10 @@ const MainEdit = () => {
                         <input
                           type="number"
                           value={editedMenus[menu.menuId]?.price ?? menu.price}
-                          onChange={(e) => handleMenuChange(menu.menuId, 'price', parseInt(e.target.value))}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            handleMenuChange(menu.menuId, 'price', val ? parseInt(val) : 0);
+                          }}
                         />
                         <input
                           type="text"
